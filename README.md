@@ -54,14 +54,14 @@ Based on Cloud Champ's Netflix DevSecOps tutorial. I changed the pipeline so it 
 - **Dependencies:** switched to Yarn only (one lock file), upgraded Node 16 to Node 26 LTS, and updated the vulnerable packages.
 - **Gates:** the pipeline now stops if the Quality Gate fails, or if Dependency-Check or Trivy find high or critical vulnerabilities. The image is scanned before it gets pushed to Docker Hub.
 - **Base image:** the final image updates its Alpine packages during the build, so it gets the latest security fixes.
-- **Deployment:** Cloud Champ's version ran the app twice: as a container on the Jenkins server and on Kubernetes. I removed the container on the Jenkins server, so the app now only runs on k3s. Every image gets the build number as its tag, Jenkins updates `deployment.yml` in Git, and Argo CD deploys it.
+- **Deployment:** Cloud Champ's version ran the app twice: as a container on the Jenkins server and on Kubernetes. I removed the container on the Jenkins server, so the app now only runs on k3s. Every image gets the build number as its tag, Jenkins updates `deployment.yml` in Git, and Argo CD deploys it (GitOps).
 
 **Results:**
 
 - **Dependency-Check:** 1 critical and 14 high findings before, 2 medium after.
 - **Trivy (code):** 56 high findings before (34 in `package-lock.json` and 22 in `yarn.lock`), 2 medium after. Both are in React Router and only fixed in version 7.
 - **Trivy (image):** 1 medium before, 0 after.
-- **SonarQube:** the same 3 security findings before and after. All 3 are in the Dockerfile: two because the TMDB key is passed into the build, and one because nginx runs as root. Moving the key in the Dockerfile wouldn't make it safer, because the app puts it into the frontend JavaScript anyway. The real fixes are listed below under next improvements.
+- **SonarQube:** the same 3 security findings before and after, all in `app/Dockerfile`: the TMDB key is passed into the build with `ARG` (1) and saved with `ENV` (2), and nginx runs as root (3). Moving the key around in the Dockerfile wouldn't make it safer, because the app puts it into the frontend JavaScript anyway. The real fixes are listed below under next improvements.
 
 ## What I Would Improve Next?
 
