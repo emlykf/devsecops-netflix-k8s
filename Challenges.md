@@ -2,9 +2,9 @@
 
 ### 1. Two Lock Files, Two Different Dependency Trees
 
-**Problem:** The repo had both `package-lock.json` and `yarn.lock` with different package versions, so fixing one didn't fix the other.
+**Problem:** The pipeline ran `npm install`, which created a `package-lock.json` next to `yarn.lock` on every build. The two files had different package versions, so fixing one didn't fix the other.
 
-**Solution:** Kept only `yarn.lock`, because the Dockerfile builds with Yarn. Added `--frozen-lockfile`, so the build fails if `yarn.lock` is out of date.
+**Solution:** Replaced `npm install` with `yarn install --frozen-lockfile` in the pipeline, because the Dockerfile builds with Yarn. Now no `package-lock.json` is created, and the build fails if `yarn.lock` is out of date.
 
 **Result:** One list of packages, and the scan checks exactly what gets built.
 

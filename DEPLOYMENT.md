@@ -86,8 +86,6 @@ git mv Kubernetes kubernetes-temp
 git mv kubernetes-temp kubernetes
 ```
 
-Add `pipeline.txt` at the root with the Jenkins pipeline as reference.
-
 `yarn.lock` is listed in `.gitignore`, so it has to be added with `-f`:
 
 ```bash
@@ -1001,7 +999,7 @@ Check:
 
 ## 47. Use only yarn
 
-The app had two lock files: `package-lock.json` (npm) and `yarn.lock` (yarn). The scans checked npm's list, but the Docker image is built with yarn. Now only yarn is used, so the scans check exactly what goes into the image.
+The pipeline ran `npm install`, which created a `package-lock.json` next to `yarn.lock` on every build. The scans checked npm's list, but the Docker image is built with yarn. Now only yarn is used, so the scans check exactly what goes into the image.
 
 In `app/Dockerfile`, replace `RUN yarn install` with:
 ```dockerfile
@@ -1228,10 +1226,27 @@ Close port 8081: EC2 → **Instances** → `netflix-jenkins` → **Security** ta
 
 > Jenkins now pushes commits. Run `git pull` before changing anything locally.
 
+Copy the final pipeline into a file `Jenkinsfile` at the repo root, next to `README.md`, and push it. Replace your email with a placeholder first.
+
 Check:
 - GitHub shows a commit by Jenkins: "Update image to emlykf/netflix:<build number>"
 - Argo CD → netflix: **Synced** + **Healthy**, pod image `emlykf/netflix:<build number>`
 - `http://<k8s-eip>:30007` loads the app
+
+## 52. Update the Alpine packages in the image
+
+Trivy found 1 MEDIUM in the final image: an old zlib in `nginx:stable-alpine`. A fixed version exists, so the Alpine packages are updated during the build.
+
+In `app/Dockerfile`, add this line directly under `FROM nginx:stable-alpine`:
+```dockerfile
+RUN apk upgrade --no-cache
+```
+
+Push the change, then run the pipeline.
+
+Check:
+- All stages green
+- `trivyimage.txt` shows `Total: 0`
 
 ## Clean Up
 
